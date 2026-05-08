@@ -1,0 +1,105 @@
+// Prisma Schema - Flashcards System
+// This is your database schema definition
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+// User Model - Autenticação e perfil
+model User {
+  id            Int      @id @default(autoincrement())
+  email         String   @unique
+  passwordHash  String
+  name          String
+  avatarUrl     String?
+  dailyGoal     Int      @default(50)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  decks         Deck[]
+  cards         Card[]
+  reviews       Review[]
+}
+
+// Deck Model - Baralhos de flashcards
+model Deck {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  tags           String   @default("[]")
+  coverImageUrl  String?
+  parentId       Int?
+  parentDeck     Deck?    @relation("SubDecks", fields: [parentId], references: [id], onDelete: SetNull)
+  subDecks       Deck[]   @relation("SubDecks")
+  cards          Card[]
+  isPublic       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+  @@index([parentId])
+  @@unique([userId, name])
+}
+
+// Card Model - Flashcards individuais
+model Card {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deckId        Int
+  deck          Deck      @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  front         String
+  back          String
+  word          String
+  translation   String
+  ipa           String?
+  audioUrl      String?
+  imageUrl      String?
+  examples      String   @default("[]")
+  notes         String?
+  state         String    @default("New")
+  interval      Int       @default(0)
+  easeFactor    Float     @default(2.5)
+  repetition    Int       @default(0)
+  nextReviewDate DateTime?
+  dueDate       DateTime  @default(now())
+  tags          String   @default("[]")
+  difficulty    String    @default("medium")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  reviews       Review[]
+
+  @@index([userId])
+  @@index([deckId])
+  @@index([dueDate])
+  @@index([nextReviewDate])
+  @@index([state])
+  @@unique([userId, word, deckId])
+}
+
+// Review Model - Histórico de revisões
+model Review {
+  id              Int       @id @default(autoincrement())
+  userId          Int
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId          Int
+  card            Card      @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  rating          String    // easy, good, hard, again
+  intervalAfter   Int
+  easeFactorAfter Float
+  reviewedAt      DateTime  @default(now())
+
+  @@index([userId])
+  @@index([cardId])
+  @@index([reviewedAt])
+  @@index([rating])
+}

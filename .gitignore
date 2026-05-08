@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build
+dist/
+build/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Testing
+coverage/
+.nyc_output/
+*.report.html
+INTEGRATION-TEST-REPORT.md
+TEST-REPORT.md
+
+# Prisma
+prisma/migrations/*.sql
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp files
+api-integration-test.js
+final-integration-test.js
+simple-test.js
+test-schemas.js
+test-script.sh
+PROJECT-SUMMARY.md
+GITHUB-UPLOAD.md
